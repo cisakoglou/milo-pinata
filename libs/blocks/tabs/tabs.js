@@ -369,7 +369,12 @@ const init = async (block) => {
     || (block.classList.contains('segmented-control') && 'heading-xxs')
     || 'heading-xs';
     tabListItems.forEach((item, i) => {
-      const tabName = config.id ? i + 1 : getStringKeyName(item.textContent);
+      const labelText = [...item.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent)
+        .join('')
+        .trim();
+      const tabName = config.id ? i + 1 : getStringKeyName(labelText);
       const controlId = `tab-panel-${tabId}-${tabName}`;
       const tabBtnAttributes = {
         role: isRadio ? 'radio' : 'tab',
@@ -383,7 +388,14 @@ const init = async (block) => {
         ...(isRadio ? { 'data-control-id': controlId } : { 'aria-controls': controlId }),
       };
       const tabBtn = createTag('button', tabBtnAttributes);
-      tabBtn.innerText = item.textContent;
+      tabBtn.dataset.label = labelText;
+      tabBtn.append(document.createTextNode(labelText));
+      const badgeEl = item.querySelector('em');
+      if (badgeEl) {
+        const em = document.createElement('em');
+        em.textContent = badgeEl.textContent;
+        tabBtn.append(em);
+      }
       tabListContainer.append(tabBtn);
 
       const tabContentAttributes = {
@@ -449,7 +461,7 @@ const init = async (block) => {
         tabColor[`tab-${id}-${val}`] = metaSettings['tab-background'];
       }
       await assignLinkedTabs(linkedTabs, metaSettings, id, val);
-      const tabLabel = tabListItems[val - 1]?.innerText;
+      const tabLabel = rootElem.querySelector(`#tab-${id}-${val}`)?.dataset.label;
       if (tabLabel) {
         assocTabItem.setAttribute('data-nested-lh', `t${val}${processTrackingLabels(tabLabel, getConfig(), 3)}`);
       }

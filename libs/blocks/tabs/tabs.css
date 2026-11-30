@@ -28,6 +28,7 @@
   --tabs-radio-blue: #0265dc;
   --tabs-radio-bg: #fff;
   --tabs-radio-button-bg: #fdfdfd;
+  --tabs-badge-bg: #e8e8e8;
   --m-rounded-corners-tabs: 8px;
 }
 
@@ -57,6 +58,7 @@
   --tabs-radio-blue: #5eaaf7;
   --tabs-radio-bg: #1e1e1e;
   --tabs-radio-button-bg: #000;
+  --tabs-badge-bg: #444;
 }
 
 .tabs {
@@ -212,6 +214,23 @@
   white-space: nowrap;
   width: auto;
   z-index: 1;
+}
+
+.tabs .tabList button em {
+  font-style: normal;
+  font-size: 0.75em;
+  font-weight: normal;
+  background: var(--tabs-badge-bg);
+  border-radius: 10px;
+  padding: 2px 6px;
+  margin-inline-start: 6px;
+  white-space: nowrap;
+}
+
+.tabs .tabList button[aria-selected="true"] em,
+.tabs .tabList button[aria-checked="true"] em {
+  background: var(--tabs-active-color);
+  color: #fff;
 }
 
 .tabs.same-width .tabList button {

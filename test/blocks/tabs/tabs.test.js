@@ -22,6 +22,13 @@ describe('tabs', () => {
       const tablist = allTabs[0].querySelector('div[role="tablist"]');
       expect(tablist).to.exist;
     });
+
+    it('tab buttons have no em child', () => {
+      const buttons = allTabs[0].querySelectorAll('div[role="tablist"] button');
+      buttons.forEach((btn) => {
+        expect(btn.querySelector('em')).to.be.null;
+      });
+    });
   });
 
   it('clicks on a tabList button', async () => {
@@ -273,6 +280,55 @@ describe('tabs', () => {
       const tabsWithTabindex0 = Array.from(buttons).filter((btn) => btn.getAttribute('tabindex') === '0');
       expect(tabsWithTabindex0.length).to.equal(1);
       expect(tabsWithTabindex0[0]).to.equal(buttons[targetIndex]);
+    });
+  });
+
+  describe('tabs with badge label', () => {
+    let badgeTabs;
+
+    before(async () => {
+      document.body.innerHTML = await readFile({ path: './mocks/memcanary-7q4.html' });
+      badgeTabs = document.querySelector('.tabs');
+      await init(badgeTabs);
+    });
+
+    it('renders em badge child in button for badge tab', () => {
+      const buttons = badgeTabs.querySelectorAll('button[role="tab"]');
+      const em = buttons[0].querySelector('em');
+      expect(em).to.exist;
+      expect(em.textContent).to.equal('New');
+    });
+
+    it('renders plain text node as first child of badge tab button', () => {
+      const buttons = badgeTabs.querySelectorAll('button[role="tab"]');
+      const firstChild = buttons[0].childNodes[0];
+      expect(firstChild.nodeType).to.equal(Node.TEXT_NODE);
+      expect(firstChild.textContent).to.equal('Plans');
+    });
+
+    it('stores plain label in button dataset.label without badge text', () => {
+      const buttons = badgeTabs.querySelectorAll('button[role="tab"]');
+      expect(buttons[0].dataset.label).to.equal('Plans');
+      expect(buttons[0].dataset.label).to.not.include('New');
+    });
+
+    it('button id for badge tab does not include badge text', () => {
+      const buttons = badgeTabs.querySelectorAll('button[role="tab"]');
+      expect(buttons[0].id).to.equal('tab-badge-test-1');
+      expect(buttons[0].id.toLowerCase()).to.not.include('new');
+    });
+
+    it('renders no em child in button for plain tab', () => {
+      const buttons = badgeTabs.querySelectorAll('button[role="tab"]');
+      expect(buttons[1].querySelector('em')).to.be.null;
+    });
+
+    it('data-nested-lh on badge tab panel does not include badge text', () => {
+      const panel = badgeTabs.querySelector('[role="tabpanel"]');
+      expect(panel).to.exist;
+      const lh = panel.getAttribute('data-nested-lh');
+      expect(lh).to.exist;
+      expect(lh).to.not.include('New');
     });
   });
 });
