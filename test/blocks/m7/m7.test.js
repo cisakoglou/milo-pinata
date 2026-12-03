@@ -10,6 +10,7 @@ describe('m7business autoblock', () => {
 
   beforeEach(() => {
     document.head.innerHTML = '';
+    window.lana.log.resetHistory();
   });
 
   it('Converts business plans link to M7 link no meta m7-pa-code', async () => {
@@ -122,6 +123,61 @@ describe('m7business autoblock', () => {
     window.adobeIMS = { initialized: true, getProfile: () => profile, isSignedInUser: () => true };
     const m7Link = await generateM7Link('/creativecloud/business-plans');
     expect(m7Link).to.equal('https://commerce.adobe.com/store/segmentation?cli=acom_biz&cs=t&co=CH&pa=ccsn_direct_individual&lang=fr');
+    window.adobeIMS = buIms;
+  });
+
+  it('getImsCountry() returns null when getProfile() resolves to null', async () => {
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    setConfig({ pathname: '/blah.html', locales: { '': { ietf: 'en-US' } } });
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { initialized: true, getProfile: () => null, isSignedInUser: () => true };
+    const m7Link = await generateM7Link('/creativecloud/business-plans');
+    expect(m7Link).to.include('co=US');
+    window.adobeIMS = buIms;
+  });
+
+  it('getImsCountry() returns null when getProfile() resolves to undefined', async () => {
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    setConfig({ pathname: '/blah.html', locales: { '': { ietf: 'en-US' } } });
+    const buIms = window.adobeIMS;
+    const noProfile = () => undefined;
+    window.adobeIMS = { initialized: true, getProfile: noProfile, isSignedInUser: () => true };
+    const m7Link = await generateM7Link('/creativecloud/business-plans');
+    expect(m7Link).to.include('co=US');
+    window.adobeIMS = buIms;
+  });
+
+  it('getImsCountry() returns null when profile exists but has no countryCode property', async () => {
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    setConfig({ pathname: '/blah.html', locales: { '': { ietf: 'en-US' } } });
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { initialized: true, getProfile: () => ({}), isSignedInUser: () => true };
+    const m7Link = await generateM7Link('/creativecloud/business-plans');
+    expect(m7Link).to.include('co=US');
+    window.adobeIMS = buIms;
+  });
+
+  it('signed-in user with null profile produces M7 URL containing co=US', async () => {
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    setConfig({ pathname: '/blah.html', locales: { '': { ietf: 'en-US' } } });
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { initialized: true, getProfile: () => null, isSignedInUser: () => true };
+    const a = document.createElement('a');
+    a.setAttribute('href', 'https://www.adobe.com/creativecloud/business-plans.html');
+    await init(a);
+    expect(a.href).to.include('co=US');
     window.adobeIMS = buIms;
   });
 });
