@@ -49,12 +49,13 @@ gates:
   stylelint:
     template: command
     name: Stylelint
-    cmd: npx stylelint {css_files}
+    # --ignore-disables: inline stylelint-disable comments do not silence the gate.
+    cmd: npx stylelint --ignore-disables {css_files}
     blocking: true
     failure_route: repair_loop
     max_repair_attempts: 3
     repair:
-      cmd: npx stylelint {css_files} --fix
+      cmd: npx stylelint --ignore-disables {css_files} --fix
 
   unit-tests:
     template: command
