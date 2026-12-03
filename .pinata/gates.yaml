@@ -8,7 +8,7 @@
 # change; tickets never provide test mappings.
 #
 # Note: Milo's block-structure check used to be hardcoded inside the harness.
-# It is re-declared here as a `command` gate so the harness can stay generic —
+# It is re-declared here as a tenant gate so the harness can stay generic —
 # nothing Milo-specific needs to live in the harness anymore.
 
 # Shared producer-regeneration budget for every gate below that selects
@@ -71,16 +71,20 @@ gates:
     blocking: true
     failure_route: repair_loop
 
+  # Runs out-of-band (not a `command` gate), so the producer does not self-run
+  # it. A failure goes straight to a person: a missing file is a design
+  # decision, not something a repair loop should guess.
   block-structure:
-    template: command
-    name: Block structure (.js + .css per changed block)
+    template: coverage
+    name: Block structure
     description: >-
-      Every changed libs/blocks/<name>/ must contain both <name>.js and
-      <name>.css. Catches a block shipped with only one of the pair, which
-      renders broken in production even when tests pass.
+      Every changed block under libs/blocks/<name>/ must ship both <name>.js
+      and <name>.css, even when the block needs no styles (then add a minimal
+      <name>.css). A block with only one of the pair fails this gate.
     cmd: node .pinata/scripts/check-block-structure.mjs {changed_files}
     blocking: true
-    failure_route: repair_loop
+    failure_route: escalate_to_human
+    waive_preexisting: false
 
   visual:
     template: visual
