@@ -4,7 +4,7 @@ import { getMiloLocaleSettings, isMasGeoDetectionEnabled } from '../merch/merch.
 async function getImsCountry() {
   if (window.adobeIMS?.isSignedInUser()) {
     const profile = await window.adobeIMS.getProfile();
-    return profile.countryCode;
+    return profile?.countryCode ?? null;
   }
 
   return null;
