@@ -23,7 +23,7 @@ export async function generateM7Link(href) {
   const imsCountry = await getImsCountry();
   const { locale } = getConfig();
   const localeSettings = getMiloLocaleSettings(locale);
-  const country = imsCountry || marketCountry || localeSettings.country || 'US';
+  const country = (imsCountry || marketCountry || localeSettings.country || 'US').toUpperCase();
   const { language } = localeSettings;
   const clientId = getMetadata('m7-checkout-client-id');
 

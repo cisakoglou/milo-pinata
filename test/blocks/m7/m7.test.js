@@ -10,6 +10,7 @@ describe('m7business autoblock', () => {
 
   beforeEach(() => {
     document.head.innerHTML = '';
+    window.lana = { log: sinon.stub() };
   });
 
   it('Converts business plans link to M7 link no meta m7-pa-code', async () => {
@@ -119,6 +120,27 @@ describe('m7business autoblock', () => {
     `;
     const buIms = window.adobeIMS;
     const profile = { countryCode: 'CH' };
+    window.adobeIMS = { initialized: true, getProfile: () => profile, isSignedInUser: () => true };
+    const m7Link = await generateM7Link('/creativecloud/business-plans');
+    expect(m7Link).to.equal('https://commerce.adobe.com/store/segmentation?cli=acom_biz&cs=t&co=CH&pa=ccsn_direct_individual&lang=fr');
+    window.adobeIMS = buIms;
+  });
+
+  it('Converts business plans link to M7 link for signed in user with lowercase countryCode', async () => {
+    const cfg = {
+      pathname: '/ch_fr/blah.html',
+      locales: {
+        '': { ietf: 'en-US' },
+        ch_fr: { ietf: 'fr-CH' },
+      },
+    };
+    setConfig(cfg);
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    const buIms = window.adobeIMS;
+    const profile = { countryCode: 'ch' };
     window.adobeIMS = { initialized: true, getProfile: () => profile, isSignedInUser: () => true };
     const m7Link = await generateM7Link('/creativecloud/business-plans');
     expect(m7Link).to.equal('https://commerce.adobe.com/store/segmentation?cli=acom_biz&cs=t&co=CH&pa=ccsn_direct_individual&lang=fr');
