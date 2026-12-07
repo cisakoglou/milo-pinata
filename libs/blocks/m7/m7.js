@@ -1,10 +1,10 @@
 import { getConfig, getMetadata, getValidatedMarket } from '../../utils/utils.js';
 import { getMiloLocaleSettings, isMasGeoDetectionEnabled } from '../merch/merch.js';
 
-async function getImsCountry() {
+export async function getImsCountry() {
   if (window.adobeIMS?.isSignedInUser()) {
     const profile = await window.adobeIMS.getProfile();
-    return profile.countryCode;
+    return profile?.countryCode ?? null;
   }
 
   return null;

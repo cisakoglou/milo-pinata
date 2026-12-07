@@ -1,6 +1,6 @@
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
-import init, { generateM7Link } from '../../../libs/blocks/m7/m7.js';
+import init, { generateM7Link, getImsCountry } from '../../../libs/blocks/m7/m7.js';
 import { setConfig, getCountry } from '../../../libs/utils/utils.js';
 
 describe('m7business autoblock', () => {
@@ -10,6 +10,7 @@ describe('m7business autoblock', () => {
 
   beforeEach(() => {
     document.head.innerHTML = '';
+    window.lana.log.resetHistory();
   });
 
   it('Converts business plans link to M7 link no meta m7-pa-code', async () => {
@@ -102,6 +103,50 @@ describe('m7business autoblock', () => {
       window.adobeIMS = buIms;
     }, 100);
     await init(a);
+  });
+
+  it('getImsCountry returns null when getProfile resolves to null', async () => {
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { isSignedInUser: () => true, getProfile: () => Promise.resolve(null) };
+    const result = await getImsCountry();
+    expect(result).to.be.null;
+    window.adobeIMS = buIms;
+  });
+
+  it('getImsCountry returns null when getProfile resolves to undefined', async () => {
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { isSignedInUser: () => true, getProfile: () => Promise.resolve(undefined) };
+    const result = await getImsCountry();
+    expect(result).to.be.null;
+    window.adobeIMS = buIms;
+  });
+
+  it('getImsCountry returns null when profile exists but has no countryCode property', async () => {
+    const buIms = window.adobeIMS;
+    window.adobeIMS = { isSignedInUser: () => true, getProfile: () => Promise.resolve({}) };
+    const result = await getImsCountry();
+    expect(result).to.be.null;
+    window.adobeIMS = buIms;
+  });
+
+  it('signed-in user with null profile produces a URL containing co=US', async () => {
+    document.head.innerHTML = `
+      <meta name="m7-pa-code" content="ccsn_direct_individual">
+      <meta name="m7-checkout-client-id" content="acom_biz">
+    `;
+    const buIms = window.adobeIMS;
+    window.adobeIMS = {
+      initialized: true,
+      isSignedInUser: () => true,
+      getProfile: () => Promise.resolve(null),
+    };
+    window.lana.log.resetHistory();
+    const a = document.createElement('a');
+    a.setAttribute('href', 'https://www.adobe.com/creativecloud/business-plans.html');
+    await init(a);
+    expect(a.href).to.include('co=US');
+    expect(window.lana.log.calledWith(sinon.match('Cannot generate M7 URL'))).to.be.false;
+    window.adobeIMS = buIms;
   });
 
   it('Converts business plans link to M7 link for signed in user', async () => {
